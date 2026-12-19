@@ -103,6 +103,7 @@
     $('#authView').hidden = name !== 'auth';
     $('#appView').hidden = name !== 'app';
     $('#plazaView').hidden = name !== 'plaza';
+    $('#versionBar').hidden = name === 'auth'; // ログイン画面ではカード内に表示するため下部バーは隠す
     if (name === 'app' && S.map) setTimeout(() => S.map.invalidateSize(), 50);
   }
 
@@ -329,6 +330,34 @@
       });
     });
 
+    // ログイン画面からのパスワード変更（ログイン→変更→ログアウトを順に行う。GAS側の変更は不要）
+    $('#changeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const email = f.email.value.trim();
+      const err = pwRuleError(f.current.value, f.next.value, f.confirm.value);
+      if (err) { authMsg(esc(err), true); return; }
+      await busyButton($('button[type=submit]', f), async () => {
+        authMsg('');
+        let token = null;
+        try {
+          const r = await api('login', { email, password: f.current.value });
+          token = r.token;
+          await api('changePassword', { token, current: f.current.value, newPassword: f.next.value });
+          api('logout', { token }).catch(() => {});
+          f.reset();
+          switchAuthTab('login');
+          $('#loginForm').email.value = email;
+          authMsg('パスワードを変更しました。新しいパスワードでログインしてください');
+          setTimeout(() => $('#loginForm').password.focus(), 30);
+        } catch (er) {
+          if (token) api('logout', { token }).catch(() => {});
+          const msg = er.code === 'bad_login' ? 'メールアドレスまたは現在のパスワードが違います' + (String(er.message).match(/（あと\d+回でロック）/) || [''])[0] : er.message;
+          authMsg(esc(msg), true);
+        }
+      });
+    });
+
     const doLogout = () => {
       if (!confirm('ログアウトしますか？')) return;
       api('logout').catch(() => {});
@@ -344,8 +373,17 @@
   }
 
   /* ---------- パスワード変更 ---------- */
+  // 新しいパスワードのチェック（GASと同じルール）。問題なければ空文字
+  function pwRuleError(cur, next, confirm) {
+    if (next !== confirm) return '確認用のパスワードが一致しません';
+    if (next.length < 8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return '新しいパスワードは英字と数字を含む8文字以上にしてください';
+    if (next === cur) return '現在と異なるパスワードを設定してください';
+    return '';
+  }
+
   function openPwModal(forced) {
     $('#pwLead').hidden = !forced;
+    $('#pwCurLabel').textContent = forced ? '現在のパスワード（仮パスワード）' : '現在のパスワード';
     $('#pwTitle').textContent = forced ? '新しいパスワードを設定' : 'パスワード変更';
     $('#pwForm').reset();
     openModal('#pwModal', forced);
@@ -355,17 +393,20 @@
     $('#pwForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;
-      if (f.next.value !== f.confirm.value) { toast('確認用のパスワードが一致しません', true); return; }
+      const ruleErr = pwRuleError(f.current.value, f.next.value, f.confirm.value);
+      if (ruleErr) { toast(ruleErr, true); return; }
       await busyButton($('button[type=submit]', f), async () => {
+        const wasForced = $('#pwModal').classList.contains('is-forced');
         try {
-          const wasForced = $('#pwModal').classList.contains('is-forced');
           const r = await api('changePassword', { current: f.current.value, newPassword: f.next.value });
           S.user = r.user; updateStoredUser();
           closeModal('#pwModal');
           $('#pwModal').classList.remove('is-forced');
           toast(r.message);
-          if (wasForced) await loadSpots();
-        } catch (err) { toast(err.message, true); }
+          if (wasForced) await Promise.all([loadClientConfig(), loadSpots(), ensureOwnFaces()]);
+        } catch (err) {
+          toast(err.code === 'bad_current' && !wasForced ? '現在のパスワードが違います' : err.message, true);
+        }
       });
     });
   }
@@ -387,6 +428,7 @@
       if (!b) return;
       $$('#avatarChoices button').forEach(x => x.classList.toggle('is-on', x === b));
     });
+    $('#btnPw').addEventListener('click', () => openPwModal(false));
     $('#btnOpenPw').addEventListener('click', () => { closeModal('#profileModal'); openPwModal(false); });
     $('#profileForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -2293,6 +2335,8 @@
     const warn = sv.state === 'ok' && sv.version && !sameMinor(sv.version, C.VERSION) ? '（版が異なります）' : '';
     bar.innerHTML = `<span class="dot ${cls}"></span>${esc(base)}　${esc(label + warn)}`;
     bar.setAttribute('aria-label', `バージョン情報と設定を開く：${base}、${label}`);
+    const av = $('#authVersion');
+    if (av) av.innerHTML = `<span class="ver-main">${esc(C.APP_NAME)} ${esc(C.VERSION)}</span>（Build ${esc(C.BUILD)}）${esc(C.STATUS)}<br><span class="dot ${cls}"></span>${esc(label + warn)}`;
   }
 
   function paintVersionInfo() {
@@ -2351,6 +2395,7 @@
 
   function initSettings() {
     $('#versionBar').addEventListener('click', () => openSettings('version'));
+    $('#authVersion')?.addEventListener('click', () => openSettings('version'));
     $$('[data-open-settings]').forEach(b => b.addEventListener('click', () => openSettings('gas')));
     $$('.settings-tab').forEach(b => b.addEventListener('click', () => switchSettingsTab(b.dataset.tab)));
     initModelPicker();

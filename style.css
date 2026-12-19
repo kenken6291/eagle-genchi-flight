@@ -103,12 +103,21 @@ label > input, label > select, label > .pw-wrap { margin-top: .25em; }
   flex: 1; border: 0; background: none; padding: .6em .2em; cursor: pointer; font-weight: 700;
   color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; font-size: .9rem;
 }
+.auth-tab { word-break: keep-all; line-height: 1.35; }
 .auth-tab.is-active { color: var(--sky); border-color: var(--dawn); }
 .auth-form { display: grid; gap: .9rem; }
 .check { display: flex; align-items: center; gap: .5em; font-weight: 400; }
 .check input { width: auto; margin: 0; }
 .auth-msg { margin-top: 1rem; padding: .8em 1em; border-radius: var(--radius-s); background: var(--sky-pale); font-size: .92rem; }
 .auth-msg.is-error { background: #fde7e5; color: var(--danger); }
+/* ログイン画面のバージョン表示 */
+.auth-version {
+  display: block; width: 100%; margin-top: 1.1rem; padding: .5em 0 0; border: 0; border-top: 1px dashed var(--line);
+  background: none; color: var(--muted); font-size: .78rem; text-align: center; cursor: pointer; line-height: 1.6;
+}
+.auth-version:hover { color: var(--sky-deep); }
+.auth-version .ver-main { font-weight: 700; color: var(--ink); }
+#btnPw .btn-label { margin-left: .3em; }
 .temp-pw { display: flex; gap: .5em; align-items: center; margin-top: .5em; }
 .temp-pw code { font-size: 1.2rem; background: #fff; padding: .2em .6em; border-radius: 6px; letter-spacing: .08em; }
 
@@ -607,6 +616,8 @@ label > input, label > select, label > .pw-wrap { margin-top: .25em; }
   .brand-mark { font-size: 1.4rem; }
   .topbar-actions { gap: .3rem; }
   .topbar .btn, .user-chip { padding: .3em .7em; font-size: .82rem; }
+  #btnPw .btn-label { display: none; }
+  .auth-tab { font-size: .8rem; }
   #userName { max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 

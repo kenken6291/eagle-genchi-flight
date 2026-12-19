@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=1.9.0">
+<link rel="stylesheet" href="style.css?v=1.9.1">
 </head>
 <body>
 
@@ -27,7 +27,8 @@
     <div class="auth-tabs" role="tablist">
       <button class="auth-tab is-active" data-tab="login" role="tab">ログイン</button>
       <button class="auth-tab" data-tab="register" role="tab">新規登録</button>
-      <button class="auth-tab" data-tab="reset" role="tab">パスワードを忘れた</button>
+      <button class="auth-tab" data-tab="reset" role="tab">パスワードを<wbr>忘れた</button>
+      <button class="auth-tab" data-tab="change" role="tab">パスワード<wbr>変更</button>
     </div>
 
     <form id="loginForm" class="auth-form" data-form="login" autocomplete="on">
@@ -53,7 +54,26 @@
       <button class="btn btn-primary" type="submit">仮パスワードを再発行</button>
     </form>
 
+    <form id="changeForm" class="auth-form" data-form="change" hidden autocomplete="on">
+      <label>メールアドレス<input name="email" type="email" required autocomplete="username"></label>
+      <label>現在のパスワード（仮パスワードでも可）
+        <span class="pw-wrap"><input name="current" type="password" required autocomplete="current-password">
+          <button type="button" class="pw-toggle" aria-label="パスワードを表示"></button></span>
+      </label>
+      <label>新しいパスワード（英字と数字を含む8文字以上）
+        <span class="pw-wrap"><input name="next" type="password" required minlength="8" autocomplete="new-password">
+          <button type="button" class="pw-toggle" aria-label="パスワードを表示"></button></span>
+      </label>
+      <label>新しいパスワード（確認）
+        <span class="pw-wrap"><input name="confirm" type="password" required minlength="8" autocomplete="new-password">
+          <button type="button" class="pw-toggle" aria-label="パスワードを表示"></button></span>
+      </label>
+      <button class="btn btn-primary" type="submit">パスワードを変更</button>
+    </form>
+
     <div id="authMsg" class="auth-msg" role="status" hidden></div>
+
+    <button type="button" id="authVersion" class="auth-version" aria-label="バージョン情報を開く"></button>
   </div>
 </section>
 
@@ -64,6 +84,7 @@
     <div class="topbar-actions">
       <button id="btnAdmin" class="btn btn-ghost" hidden>スポット管理</button>
       <button class="btn btn-ghost" data-open-settings>設定</button>
+      <button id="btnPw" class="btn btn-ghost" title="パスワード変更" aria-label="パスワード変更">🔑<span class="btn-label">パスワード変更</span></button>
       <button id="btnProfile" class="user-chip"><span id="userAvatar">🙂</span><span id="userName"></span></button>
       <button id="btnLogout" class="btn btn-ghost">ログアウト</button>
     </div>
@@ -285,7 +306,7 @@
     <h2 id="pwTitle">新しいパスワードを設定</h2>
     <p id="pwLead" class="note">安全のため、仮パスワードから新しいパスワードに変更してください。変更するまで他の機能は使えません。</p>
     <form id="pwForm">
-      <label>現在のパスワード（仮パスワード）
+      <label><span id="pwCurLabel">現在のパスワード（仮パスワード）</span>
         <span class="pw-wrap"><input name="current" type="password" required autocomplete="current-password">
           <button type="button" class="pw-toggle" aria-label="パスワードを表示"></button></span>
       </label>
@@ -453,10 +474,10 @@
 
 <div id="loading" class="loading" hidden><div class="loading-eagle" aria-hidden="true">🦅</div><p id="loadingText">読み込み中…</p></div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<button type="button" id="versionBar" class="version-bar"></button>
+<button type="button" id="versionBar" class="version-bar" hidden></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=1.9.0"></script>
-<script src="app.js?v=1.9.0"></script>
+<script src="config.js?v=1.9.1"></script>
+<script src="app.js?v=1.9.1"></script>
 </body>
 </html>
